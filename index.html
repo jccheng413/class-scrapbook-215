@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>115 二組十五班期末專題回憶剪貼簿 • 成果展與匿名互評</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            background-color: #fbf7f0;
+            background-image: radial-gradient(#dfd3c3 1.2px, transparent 1.2px);
+            background-size: 22px 22px;
+            color: #4a3f35;
+        }
+        .font-handwriting { font-family: 'Caveat', 'Zen Maru Gothic', cursive; }
+        .polaroid-card {
+            background: #ffffff;
+            box-shadow: 0 6px 15px rgba(74, 63, 53, 0.08), 0 1px 3px rgba(74, 63, 53, 0.05);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+        .polaroid-card:hover {
+            transform: translateY(-6px) rotate(0deg) !important;
+            box-shadow: 0 14px 28px rgba(74, 63, 53, 0.14);
+            z-index: 10;
+        }
+        .washi-tape {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 96px;
+            height: 24px;
+            opacity: 0.85;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+            backdrop-filter: blur(1px);
+            z-index: 5;
+            clip-path: polygon(2% 0%, 98% 0%, 100% 15%, 97% 30%, 100% 50%, 98% 70%, 100% 85%, 98% 100%, 2% 100%, 0% 85%, 3% 70%, 0% 50%, 2% 30%, 0% 15%);
+        }
+        .craft-paper {
+            background-color: #f3e9d2;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        .postmark-stamp { border: 2px dashed #d97757; color: #d97757; transform: rotate(-4deg); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f5efe6; }
+        ::-webkit-scrollbar-thumb { background: #d5c5b3; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #bca791; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-[#fffdf9]/90 backdrop-blur-md border-b-2 border-dashed border-[#e2d5c3] sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#e07a5f] rounded-2xl flex items-center justify-center text-white shadow-sm transform -rotate-3">
+                    <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-black text-[#3d3228] tracking-tight">115 二組十五班期末專題回憶剪貼簿</h1>
+                    <p class="text-xs text-[#8c7b6b] font-medium hidden sm:block">Final Project Scrapbook & Peer Review</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span id="remaining-votes-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#fde8e8] text-[#c81e1e] border border-[#f8b4b4] shadow-sm">
+                    <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+                    <span id="remaining-votes-text">剩餘 3 / 3 票</span>
+                </span>
+
+                <span id="status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#fef3c7] text-[#92400e] border border-[#f59e0b]/40 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-[#f59e0b] animate-ping"></span>
+                    投票進行中 (尚未揭曉)
+                </span>
+
+                <button onclick="openTeacherModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold text-[#5c4d3c] hover:text-[#e07a5f] bg-[#f7f1e5] hover:bg-[#efe5d1] border border-[#dfd3c3] transition-all shadow-sm">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">老師後台</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 老師專屬控制面板 -->
+    <section id="teacher-panel" class="hidden bg-[#2b302c] text-[#f4f1ea] border-b-4 border-[#8c6d46] transition-all shadow-inner">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-dashed border-stone-600">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-[#e07a5f] text-white rounded-md">老師黑板控制台</span>
+                        <h2 class="text-lg font-bold tracking-wide">管理與揭曉中心</h2>
+                    </div>
+                    <p class="text-sm text-stone-300 mt-1">老師您好！留言區已設為即時公開，您可以隨時調整每人投票上限，並決定何時揭曉最終票數排行榜。</p>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 bg-[#363c38] px-3.5 py-2 rounded-xl border border-stone-600">
+                        <label for="max-votes-select" class="text-xs font-bold text-stone-300">每人最多可投：</label>
+                        <select id="max-votes-select" onchange="updateMaxVotes(this.value)" class="bg-[#2b302c] text-[#f2cc8f] font-bold text-sm px-2.5 py-1 rounded-lg border border-stone-500 focus:outline-none">
+                            <option value="1">1 票</option>
+                            <option value="2">2 票</option>
+                            <option value="3" selected>3 票</option>
+                            <option value="5">5 票</option>
+                            <option value="99">不限制</option>
+                        </select>
+                    </div>
+
+                    <button id="toggle-publish-btn" onclick="togglePublishStatus()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-[#81b29a] hover:bg-[#6fa088] text-[#1e2621] shadow-lg transition-all">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span id="publish-btn-text">公開投票結果</span>
+                    </button>
+
+                    <button onclick="logoutTeacher()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold bg-stone-700 hover:bg-stone-600 text-stone-200 transition-all">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        退出後台
+                    </button>
+                </div>
+            </div>
+
+            <!-- 給老師的期末回饋表單設定列 -->
+            <div class="mt-5 bg-[#363c38] p-4 rounded-xl border border-stone-600 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="p-2 bg-[#f2cc8f]/20 text-[#f2cc8f] rounded-lg">
+                        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">給老師的期末回饋表單網址</h3>
+                        <p class="text-xs text-stone-400">貼上 Google 表單連結，學生點擊按鈕就會直接前往填寫（若留空則啟用站內匿名信箱）</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto flex-grow max-w-2xl">
+                    <input type="url" id="teacher-form-url-input" placeholder="例如：https://forms.gle/..." class="flex-grow px-3.5 py-2 bg-[#2b302c] border border-stone-500 rounded-xl text-sm text-[#f4f1ea] placeholder-stone-500 focus:outline-none focus:border-[#f2cc8f]">
+                    <button onclick="saveFeedbackFormUrl()" class="shrink-0 px-4 py-2 bg-[#f2cc8f] hover:bg-[#eab96b] text-[#2b302c] font-bold text-sm rounded-xl transition-all">
+                        儲存表單連結
+                    </button>
+                </div>
+            </div>
+
+            <!-- 數據總覽卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                <div class="bg-[#363c38] p-4 rounded-xl border border-stone-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-stone-400">收錄作品總數</p>
+                        <p id="stat-projects" class="text-2xl font-black text-white mt-1">0</p>
+                    </div>
+                    <div class="p-3 bg-[#e07a5f]/20 text-[#e07a5f] rounded-xl">
+                        <i data-lucide="image" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="bg-[#363c38] p-4 rounded-xl border border-stone-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-stone-400">收到的總投票數</p>
+                        <p id="stat-votes" class="text-2xl font-black text-[#81b29a] mt-1">0</p>
+                    </div>
+                    <div class="p-3 bg-[#81b29a]/20 text-[#81b29a] rounded-xl">
+                        <i data-lucide="vote" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="bg-[#363c38] p-4 rounded-xl border border-stone-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-stone-400">收到的匿名留言數</p>
+                        <p id="stat-comments" class="text-2xl font-black text-[#f2cc8f] mt-1">0</p>
+                    </div>
+                    <div class="p-3 bg-[#f2cc8f]/20 text-[#f2cc8f] rounded-xl">
+                        <i data-lucide="message-square" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- 牛皮紙公告便利貼橫幅 -->
+        <div id="announcement-banner" class="relative mb-10 craft-paper rounded-2xl p-6 sm:p-7 border-2 border-[#dfd3c3] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="hidden sm:flex absolute -top-3 left-8 w-6 h-6 rounded-full bg-[#e07a5f] border-2 border-white shadow-md items-center justify-center">
+                <div class="w-1.5 h-1.5 rounded-full bg-white/70"></div>
+            </div>
+            
+            <div class="flex items-start gap-4">
+                <div class="p-3.5 bg-white/80 rounded-2xl border border-[#dfd3c3] shadow-sm shrink-0 transform rotate-2">
+                    <i data-lucide="camera" class="w-7 h-7 text-[#e07a5f]"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="banner-title" class="text-lg sm:text-xl font-black text-[#3d3228]">歡迎翻開我們的期末作品剪貼簿！</h2>
+                        <span class="postmark-stamp text-[11px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Class Gallery</span>
+                    </div>
+                    <p id="banner-desc" class="text-[#635547] text-sm mt-1.5 leading-relaxed">點擊拍立得卡片上的連結就能欣賞作品。每人最多可投 <strong id="banner-max-votes" class="text-[#e07a5f]">3</strong> 票，也歡迎點擊「留言」寫下鼓勵（留言送出後會即時公開顯示，票數將於課堂上由老師統一揭曉）！</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button id="student-feedback-form-btn" onclick="openStudentToTeacherForm()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#81b29a] hover:bg-[#6fa088] text-white font-bold text-sm rounded-xl shadow-md transition-all transform hover:scale-105">
+                    <i data-lucide="file-heart" class="w-4 h-4"></i>
+                    <span>填寫給老師的期末回饋</span>
+                </button>
+
+                <button id="add-project-btn" onclick="openAddProjectModal()" class="hidden inline-flex items-center gap-2 px-4 py-2.5 bg-[#e07a5f] hover:bg-[#d1684c] text-white font-bold text-sm rounded-xl shadow-md transition-all transform hover:scale-105">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    新增學生作品
+                </button>
+            </div>
+        </div>
+
+        <!-- 老師後台專屬：站內收到的學生悄悄話檢視區 -->
+        <div id="teacher-inbox-section" class="hidden mb-10 bg-[#2b302c] text-[#f4f1ea] p-6 rounded-3xl border-2 border-[#8c6d46] shadow-lg">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="mail-open" class="w-5 h-5 text-[#f2cc8f]"></i>
+                    <h3 class="text-lg font-bold">站內收到的學生期末回饋（僅老師可見）</h3>
+                </div>
+                <span id="teacher-inbox-count" class="text-xs font-bold px-3 py-1 rounded-full bg-[#363c38] text-[#f2cc8f] border border-stone-600">0 則回饋</span>
+            </div>
+            <div id="teacher-inbox-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 排行榜區塊 -->
+        <div id="leaderboard-section" class="hidden mb-12 bg-[#fffdf9] p-6 sm:p-8 rounded-3xl border-2 border-dashed border-[#e07a5f]/40 shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-amber-100 text-amber-600 rounded-xl">
+                        <i data-lucide="crown" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-[#3d3228]">最佳人氣作品榮譽榜</h3>
+                        <p class="text-xs text-[#7c6d5d]">全班同學票選最受歡迎的前三名作品</p>
+                    </div>
+                </div>
+                <span class="font-handwriting text-xl text-[#e07a5f] font-bold hidden sm:inline">Top Favorites!</span>
+            </div>
+            <div id="leaderboard-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- 作品列表標題與搜尋 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-3">
+                <h3 class="text-xl font-black text-[#3d3228] flex items-center gap-2">
+                    <i data-lucide="scissors" class="w-5 h-5 text-[#e07a5f]"></i>
+                    <span>作品拍立得牆</span>
+                </h3>
+                <span id="project-count-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-[#efe5d1] text-[#635547] border border-[#dfd3c3]">0 張作品</span>
+            </div>
+            <div class="relative w-full sm:w-72">
+                <i data-lucide="search" class="w-4 h-4 text-[#8c7b6b] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" oninput="renderProjects()" placeholder="搜尋同學姓名或作品主題..." class="w-full pl-10 pr-4 py-2.5 bg-[#fffdf9] border-2 border-[#dfd3c3] rounded-2xl text-sm text-[#4a3f35] placeholder-[#9c8c7c] focus:outline-none focus:border-[#e07a5f] transition-all shadow-sm">
+            </div>
+        </div>
+
+        <!-- 作品拍立得網格 -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-2">
+            <div class="col-span-full text-center py-12 text-[#8c7b6b]">
+                <div class="animate-spin inline-block w-8 h-8 border-4 border-[#e07a5f] border-t-transparent rounded-full mb-3"></div>
+                <p class="font-medium">正在整理回憶剪貼簿頁面...</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-[#fffdf9] border-t-2 border-dashed border-[#e2d5c3] py-6 mt-16">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-[#7c6d5d]">
+            <p class="flex items-center justify-center gap-1.5">
+                <span>115 二組十五班期末專題回憶剪貼簿</span>
+                <span>•</span>
+                <span>用溫暖的文字記錄彼此的成長與創意</span>
+                <i data-lucide="heart" class="w-3.5 h-3.5 text-[#e07a5f] fill-[#e07a5f]"></i>
+            </p>
+        </div>
+    </footer>
+
+    <!-- 1. 匿名留言與投票視窗 -->
+    <div id="feedback-modal" class="fixed inset-0 bg-[#2b231d]/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#fffdf9] border-2 border-[#dfd3c3] rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="h-2.5 w-full bg-[repeating-linear-gradient(45deg,#e07a5f,#e07a5f_12px,#fffdf9_12px,#fffdf9_24px,#81b29a_24px,#81b29a_36px,#fffdf9_36px,#fffdf9_48px)]"></div>
+            <div class="px-6 py-4 border-b border-dashed border-[#dfd3c3] flex items-center justify-between bg-[#fbf7f0]">
+                <div>
+                    <span class="text-xs font-bold text-[#e07a5f] tracking-wider flex items-center gap-1">
+                        <i data-lucide="message-circle-heart" class="w-3.5 h-3.5"></i> 匿名留言板
+                    </span>
+                    <h3 id="modal-student-name" class="text-lg font-black text-[#3d3228] mt-0.5">學生姓名</h3>
+                </div>
+                <button onclick="closeFeedbackModal()" class="p-2 text-[#8c7b6b] hover:text-[#3d3228] rounded-xl hover:bg-[#efe5d1] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-6">
+                <div class="bg-[#fdf2f2] border-2 border-dashed border-[#f3c6c6] rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <h4 class="font-bold text-[#7f2b2b] text-sm">喜歡這份作品的設計嗎？</h4>
+                        <p id="modal-vote-hint" class="text-xs text-[#a34848] mt-0.5">投下神聖的一票支持這位同學</p>
+                    </div>
+                    <button id="modal-vote-btn" onclick="handleVoteFromModal()" class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#e07a5f] hover:bg-[#d1684c] text-white shadow-sm transition-all">
+                        <i data-lucide="vote" class="w-4 h-4"></i>
+                        <span id="modal-vote-text">投這組一票</span>
+                    </button>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-[#4a3f35] mb-2 flex items-center gap-1.5">
+                        <i data-lucide="edit-3" class="w-4 h-4 text-[#81b29a]"></i>
+                        <span>寫下你的匿名留言（送出後即時公開）</span>
+                    </label>
+                    <textarea id="comment-input" rows="3" placeholder="寫下你覺得最驚豔的地方、配色建議，或是給同學的一句鼓勵（完全匿名喔！）..." class="w-full p-3.5 bg-[#fefae0]/60 border-2 border-[#e6dcc8] rounded-2xl text-sm text-[#3d3228] placeholder-[#9c8c7c] focus:outline-none focus:border-[#e07a5f] resize-none leading-relaxed"></textarea>
+                    <div class="flex justify-end mt-2.5">
+                        <button id="submit-comment-btn" onclick="submitComment()" class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#3d3228] hover:bg-[#2a221b] text-[#fffdf9] text-sm font-bold rounded-xl shadow-sm transition-all">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            送出匿名留言
+                        </button>
+                    </div>
+                </div>
+                <div class="border-t-2 border-dashed border-[#e2d5c3] pt-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-black text-[#3d3228]">大家的匿名留言</h4>
+                        <span id="modal-comment-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#efe5d1] text-[#635547]">0 則留言</span>
+                    </div>
+                    <div id="modal-comments-list" class="space-y-3 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 老師登入密碼視窗 -->
+    <div id="teacher-login-modal" class="fixed inset-0 bg-[#2b231d]/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#fffdf9] border-2 border-[#dfd3c3] rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2 text-[#e07a5f]">
+                    <i data-lucide="key-round" class="w-5 h-5"></i>
+                    <h3 class="font-black text-lg text-[#3d3228]">老師管理鑰匙</h3>
+                </div>
+                <button onclick="closeTeacherModal()" class="text-[#8c7b6b] hover:text-[#3d3228]">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-sm text-[#635547] mb-4 leading-relaxed">請輸入老師專屬密碼以解鎖後台控制面板與管理權限。</p>
+            <input type="password" id="teacher-password-input" onkeypress="if(event.key==='Enter') verifyTeacher()" placeholder="請輸入老師密碼..." class="w-full px-4 py-2.5 bg-white border-2 border-[#dfd3c3] rounded-xl text-sm mb-4 focus:outline-none focus:border-[#e07a5f]">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeTeacherModal()" class="px-4 py-2 text-sm font-bold text-[#7c6d5d] hover:bg-[#efe5d1] rounded-xl">取消</button>
+                <button id="verify-teacher-btn" onclick="verifyTeacher()" class="px-5 py-2 text-sm font-bold bg-[#e07a5f] hover:bg-[#d1684c] text-white rounded-xl shadow-sm">解鎖後台</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 新增學生作品視窗 -->
+    <div id="add-project-modal" class="fixed inset-0 bg-[#2b231d]/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#fffdf9] border-2 border-[#dfd3c3] rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-black text-lg text-[#3d3228] flex items-center gap-2">
+                    <i data-lucide="image-plus" class="w-5 h-5 text-[#e07a5f]"></i>
+                    <span>貼上新的學生作品</span>
+                </h3>
+                <button onclick="closeAddProjectModal()" class="text-[#8c7b6b] hover:text-[#3d3228]">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-[#5c4d3c] mb-1">學生姓名 / 組別名稱 *</label>
+                    <input type="text" id="new-student-name" placeholder="例如：王小明" class="w-full px-3.5 py-2.5 bg-white border-2 border-[#dfd3c3] rounded-xl text-sm focus:outline-none focus:border-[#e07a5f]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#5c4d3c] mb-1">作品標題 / 一句話介紹 (選填)</label>
+                    <input type="text" id="new-project-title" placeholder="例如：智慧校園導覽系統" class="w-full px-3.5 py-2.5 bg-white border-2 border-[#dfd3c3] rounded-xl text-sm focus:outline-none focus:border-[#e07a5f]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#5c4d3c] mb-1">作品網址 (URL) *</label>
+                    <input type="url" id="new-project-url" placeholder="https://..." class="w-full px-3.5 py-2.5 bg-white border-2 border-[#dfd3c3] rounded-xl text-sm focus:outline-none focus:border-[#e07a5f]">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeAddProjectModal()" class="px-4 py-2 text-sm font-bold text-[#7c6d5d] hover:bg-[#efe5d1] rounded-xl">取消</button>
+                <button id="add-project-submit-btn" onclick="addNewProject()" class="px-5 py-2 text-sm font-bold bg-[#e07a5f] hover:bg-[#d1684c] text-white rounded-xl shadow-sm">貼上剪貼簿</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 站內給老師的期末回饋信箱視窗 -->
+    <div id="teacher-feedback-modal" class="fixed inset-0 bg-[#2b231d]/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#fffdf9] border-2 border-[#dfd3c3] rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="h-2.5 w-full bg-[repeating-linear-gradient(45deg,#81b29a,#81b29a_12px,#fffdf9_12px,#fffdf9_24px,#f2cc8f_24px,#f2cc8f_36px,#fffdf9_36px,#fffdf9_48px)]"></div>
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-lg text-[#3d3228] flex items-center gap-2">
+                        <i data-lucide="file-heart" class="w-5 h-5 text-[#81b29a]"></i>
+                        <span>給老師的期末回饋單</span>
+                    </h3>
+                    <button onclick="closeTeacherFeedbackModal()" class="text-[#8c7b6b] hover:text-[#3d3228]">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-[#635547] mb-4 leading-relaxed">這學期辛苦啦！歡迎寫下你對這門課的心得、最喜歡的單元，或是想跟老師說的話（內容僅老師後台看得到喔！）。</p>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c4d3c] mb-1">你的名字（可留空保持匿名）</label>
+                        <input type="text" id="to-teacher-sender" placeholder="匿名同學" class="w-full px-3.5 py-2 bg-white border-2 border-[#dfd3c3] rounded-xl text-sm focus:outline-none focus:border-[#81b29a]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c4d3c] mb-1">想對老師說的話 *</label>
+                        <textarea id="to-teacher-message" rows="4" placeholder="寫下你的期末感想或建議..." class="w-full p-3.5 bg-[#fefae0]/60 border-2 border-[#e6dcc8] rounded-2xl text-sm text-[#3d3228] focus:outline-none focus:border-[#81b29a] resize-none"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 mt-5">
+                    <button onclick="closeTeacherFeedbackModal()" class="px-4 py-2 text-sm font-bold text-[#7c6d5d] hover:bg-[#efe5d1] rounded-xl">取消</button>
+                    <button id="submit-to-teacher-btn" onclick="submitToTeacherFeedback()" class="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-bold bg-[#81b29a] hover:bg-[#6fa088] text-white rounded-xl shadow-sm">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        送出給老師
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ▼▼▼ 請將引號內替換為您的 Google Apps Script /exec 網址 ▼▼▼
+        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzOEcmaDx9XqaFG4G2cnMf1W1y-bkJ1-Fe1n6jdhiV4rOSUwKu3jipfhgWnkJI4eTdw/exec";
+
+        let currentUserId = localStorage.getItem('scrapbook_215_uid');
+        if (!currentUserId) {
+            currentUserId = 'u_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+            localStorage.setItem('scrapbook_115_3_1_uid', currentUserId);
+        }
+
+        let isTeacher = false;
+        let teacherPassword = "";
+        let isPublished = false;
+        let maxVotesPerUser = 3;
+        let feedbackFormUrl = "";
+        let projects = [];
+        let feedbacks = [];
+        let teacherMessages = [];
+        let activeProjectId = null;
+
+        const TAPE_COLORS = ["bg-[#f28482]", "bg-[#84a59d]", "bg-[#f6bd60]", "bg-[#90be6d]", "bg-[#8ecae6]", "bg-[#cdb4db]"];
+        const ROTATIONS = ["-rotate-1", "rotate-1", "-rotate-2", "rotate-2", "-rotate-[0.5deg]", "rotate-[0.5deg]"];
+
+        async function callApi(payload = null) {
+            if (!payload) {
+                const res = await fetch(GAS_API_URL);
+                return await res.json();
+            }
+            const res = await fetch(GAS_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        async function initApp() {
+            lucide.createIcons();
+            await refreshFromServer();
+            setInterval(() => { if (!document.hidden) refreshFromServer(true); }, 25000);
+        }
+
+        async function refreshFromServer(silent = false) {
+            try {
+                const res = await callApi();
+                if (res.ok && res.state) applyServerState(res.state);
+            } catch (err) {
+                if (!silent) showToast("無法連線至試算表 API，請確認 GAS_API_URL 是否正確", "error");
+            }
+        }
+
+        function applyServerState(data) {
+            projects = (data.projects || []).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            feedbacks = data.feedbacks || [];
+            teacherMessages = (data.teacherMessages || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (data.settings) {
+                isPublished = data.settings.isPublished || false;
+                maxVotesPerUser = data.settings.maxVotesPerUser !== undefined ? Number(data.settings.maxVotesPerUser) : 3;
+                feedbackFormUrl = data.settings.feedbackFormUrl || "";
+            }
+            const formUrlInput = document.getElementById('teacher-form-url-input');
+            if (formUrlInput && document.activeElement !== formUrlInput) formUrlInput.value = feedbackFormUrl;
+
+            updatePublishUI();
+            updateRemainingVotesUI();
+            updateTeacherStats();
+            renderTeacherInbox();
+            renderProjects();
+            if (activeProjectId) renderModalContent(activeProjectId);
+        }
+
+        function updateRemainingVotesUI() {
+            const badge = document.getElementById('remaining-votes-badge');
+            const textEl = document.getElementById('remaining-votes-text');
+            const bannerMaxEl = document.getElementById('banner-max-votes');
+            const selectEl = document.getElementById('max-votes-select');
+            if (selectEl) selectEl.value = String(maxVotesPerUser);
+
+            if (maxVotesPerUser >= 99) {
+                textEl.textContent = "自由投票 (不限票數)";
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd] shadow-sm";
+                if (bannerMaxEl) bannerMaxEl.textContent = "不限";
+                return;
+            }
+            if (bannerMaxEl) bannerMaxEl.textContent = maxVotesPerUser;
+
+            const myVotesCount = feedbacks.filter(f => f.type === 'vote' && f.userId === currentUserId).length;
+            const remaining = Math.max(0, maxVotesPerUser - myVotesCount);
+            if (remaining > 0) {
+                textEl.textContent = `剩餘 ${remaining} / ${maxVotesPerUser} 票`;
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#fde8e8] text-[#c81e1e] border border-[#f8b4b4] shadow-sm";
+            } else {
+                textEl.textContent = `已投滿 ${maxVotesPerUser} 票`;
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#f3f4f6] text-[#4b5563] border border-[#d1d5db] shadow-sm";
+            }
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            const searchTerm = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+            const enriched = projects.map((p, index) => {
+                const pVotes = feedbacks.filter(f => f.projectId === p.id && f.type === 'vote');
+                const pComments = feedbacks.filter(f => f.projectId === p.id && f.type === 'comment');
+                const hasVoted = pVotes.some(v => v.userId === currentUserId);
+                return { ...p, originalIndex: index, voteCount: pVotes.length, commentCount: pComments.length, hasVoted };
+            });
+
+            renderLeaderboard(enriched);
+            const filtered = enriched.filter(p => p.name.toLowerCase().includes(searchTerm) || (p.title && p.title.toLowerCase().includes(searchTerm)));
+            document.getElementById('project-count-pill').textContent = `${filtered.length} 張作品`;
+            updateTeacherStats();
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-16 bg-[#fffdf9] rounded-3xl border-2 border-dashed border-[#dfd3c3]"><p class="text-[#8c7b6b] font-bold">剪貼簿裡找不到符合條件的作品喔！</p></div>`;
+                return;
+            }
+
+            const canViewResults = isPublished || isTeacher;
+            grid.innerHTML = filtered.map((p) => {
+                const idx = p.originalIndex;
+                const tapeClass = TAPE_COLORS[idx % TAPE_COLORS.length];
+                const rotClass = ROTATIONS[idx % ROTATIONS.length];
+                return `
+                <div class="polaroid-card ${rotClass} p-5 pt-6 rounded-sm border border-[#e6dcc8] flex flex-col justify-between">
+                    <div class="washi-tape ${tapeClass}"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xl font-black text-[#3d3228] leading-snug truncate">${escapeHtml(p.name)}</h4>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#fbf7f0] hover:bg-[#e07a5f] text-[#3d3228] hover:text-white border border-[#dfd3c3] hover:border-[#e07a5f] rounded-xl text-xs font-bold shadow-sm transition-colors">
+                                <span>開啟作品</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            </a>
+                            ${isTeacher ? `<button onclick="deleteProject('${p.id}')" title="移除此作品" class="p-1.5 text-[#9c8c7c] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3.5 border-t border-dashed border-[#e2d5c3] flex items-center justify-between gap-2">
+                        <button onclick="toggleVote('${p.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${p.hasVoted ? 'bg-[#fde8e8] text-[#c81e1e] border border-[#f8b4b4] shadow-inner' : 'bg-[#fbf7f0] hover:bg-[#f3e9d2] text-[#5c4d3c] border border-[#dfd3c3]'}">
+                            <i data-lucide="vote" class="w-3.5 h-3.5 ${p.hasVoted ? 'text-[#e02424]' : 'text-[#e07a5f]'}"></i>
+                            <span>${p.hasVoted ? '已投票' : '投票'}</span>
+                            ${canViewResults ? `<span class="ml-0.5 px-1.5 py-0.2 bg-white text-[#3d3228] rounded-md border border-[#dfd3c3]">${p.voteCount}</span>` : ''}
+                        </button>
+                        <button onclick="openFeedbackModal('${p.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#f2cc8f] hover:bg-[#eab96b] text-[#3d3228] shadow-sm transition-all">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                            <span>留言</span>
+                            <span class="ml-0.5 px-1.5 py-0.2 bg-white/70 rounded-md">${p.commentCount}</span>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderLeaderboard(enrichedProjects) {
+            const section = document.getElementById('leaderboard-section');
+            const grid = document.getElementById('leaderboard-grid');
+            if (!isPublished && !isTeacher) { section.classList.add('hidden'); return; }
+            section.classList.remove('hidden');
+            const sorted = [...enrichedProjects].sort((a, b) => b.voteCount - a.voteCount).slice(0, 3);
+            const medals = [
+                { bg: 'bg-[#fef9c3]/70 border-[#eab308]', badge: 'bg-[#eab308] text-white', label: '冠軍人氣獎' },
+                { bg: 'bg-[#f5f5f4] border-[#a8a29e]', badge: 'bg-[#78716c] text-white', label: '亞軍人氣獎' },
+                { bg: 'bg-[#ffedd5]/70 border-[#f97316]', badge: 'bg-[#ea580c] text-white', label: '季軍人氣獎' }
+            ];
+            grid.innerHTML = sorted.map((p, i) => {
+                const m = medals[i] || medals[2];
+                return `
+                    <div class="${m.bg} border-2 rounded-2xl p-5 flex items-center justify-between shadow-sm relative overflow-hidden">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${m.badge} mb-2 shadow-sm">${m.label}</span>
+                            <h4 class="font-black text-[#3d3228] text-base">${escapeHtml(p.name)}</h4>
+                            <p class="text-xs text-[#635547] mt-0.5">${escapeHtml(p.title || '期末專題')}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-2xl font-black text-[#e07a5f]">${p.voteCount}</span>
+                            <span class="block text-xs font-bold text-[#7c6d5d]">票</span>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        async function toggleVote(projectId) {
+            const existingVote = feedbacks.find(f => f.projectId === projectId && f.type === 'vote' && f.userId === currentUserId);
+            if (!existingVote) {
+                const myVotesCount = feedbacks.filter(f => f.type === 'vote' && f.userId === currentUserId).length;
+                if (maxVotesPerUser < 99 && myVotesCount >= maxVotesPerUser) {
+                    showToast(`每人最多只能投 ${maxVotesPerUser} 票喔！請先收回其他作品的票再投`, "warning");
+                    return;
+                }
+                feedbacks.push({ id: 'temp_' + Date.now(), projectId, type: 'vote', userId: currentUserId, createdAt: Date.now() });
+                showToast("匿名投票成功！已記錄您的一票", "success");
+            } else {
+                feedbacks = feedbacks.filter(f => f.id !== existingVote.id);
+                showToast("已收回該作品的投票", "info");
+            }
+            updateRemainingVotesUI();
+            renderProjects();
+            if (activeProjectId) renderModalContent(activeProjectId);
+
+            const res = await callApi({ action: 'toggleVote', projectId, userId: currentUserId, maxVotes: maxVotesPerUser });
+            if (res.ok && res.state) applyServerState(res.state);
+        }
+
+        function openFeedbackModal(projectId) {
+            activeProjectId = projectId;
+            const modal = document.getElementById('feedback-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            renderModalContent(projectId);
+        }
+
+        function closeFeedbackModal() {
+            activeProjectId = null;
+            const modal = document.getElementById('feedback-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        function renderModalContent(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+            document.getElementById('modal-student-name').textContent = project.name;
+            const pVotes = feedbacks.filter(f => f.projectId === projectId && f.type === 'vote');
+            const hasVoted = pVotes.some(v => v.userId === currentUserId);
+            const voteBtn = document.getElementById('modal-vote-btn');
+            const voteText = document.getElementById('modal-vote-text');
+            const voteHint = document.getElementById('modal-vote-hint');
+            if (hasVoted) {
+                voteBtn.className = "shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#fde8e8] text-[#c81e1e] border border-[#f8b4b4] transition-all";
+                voteText.textContent = "已投票 (點擊收回)";
+                voteHint.textContent = "你已經支持過這份作品囉！";
+            } else {
+                voteBtn.className = "shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#e07a5f] hover:bg-[#d1684c] text-white shadow-sm transition-all";
+                voteText.textContent = "投這組一票";
+                voteHint.textContent = "投下神聖的一票支持這位同學";
+            }
+            const pComments = feedbacks.filter(f => f.projectId === projectId && f.type === 'comment').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            document.getElementById('modal-comment-count').textContent = `${pComments.length} 則留言`;
+            const listEl = document.getElementById('modal-comments-list');
+            const noteColors = ['bg-[#fefae0] border-[#e9edc9]', 'bg-[#fde8e8]/70 border-[#f8b4b4]/60', 'bg-[#e0f2fe]/70 border-[#bae6fd]', 'bg-[#f3e8ff]/70 border-[#e9d5ff]'];
+            if (pComments.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-[#8c7b6b] text-center py-6 bg-[#fbf7f0] rounded-2xl border border-dashed border-[#dfd3c3]">目前還沒有留言，快來寫下第一則鼓勵吧！</p>`;
+            } else {
+                listEl.innerHTML = pComments.map((c, i) => `
+                    <div class="${noteColors[i % noteColors.length]} p-3.5 rounded-2xl border flex items-start justify-between gap-2 shadow-sm">
+                        <div>
+                            <p class="text-sm text-[#3d3228] whitespace-pre-wrap leading-relaxed">${escapeHtml(c.text)}</p>
+                            <span class="text-[11px] text-[#8c7b6b] mt-1.5 block font-medium">匿名同學 • ${formatTime(c.createdAt)}</span>
+                        </div>
+                        ${isTeacher ? `<button onclick="deleteFeedback('${c.id}')" title="刪除留言" class="text-[#9c8c7c] hover:text-rose-600 p-1 rounded-lg hover:bg-white/60 transition-colors shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                    </div>`).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function handleVoteFromModal() { if (activeProjectId) toggleVote(activeProjectId); }
+
+        async function submitComment() {
+            if (!activeProjectId) return;
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            if (!text) { showToast("請先輸入留言內容喔！", "warning"); return; }
+            const btn = document.getElementById('submit-comment-btn');
+            btn.disabled = true;
+            const res = await callApi({ action: 'addComment', projectId: activeProjectId, text, userId: currentUserId });
+            btn.disabled = false;
+            if (res.ok && res.state) {
+                input.value = "";
+                applyServerState(res.state);
+                showToast("匿名留言已公開發佈！", "success");
+            } else { showToast("送出失敗，請稍後再試", "error"); }
+        }
+
+        function openTeacherModal() {
+            if (isTeacher) { document.getElementById('teacher-panel').scrollIntoView({ behavior: 'smooth' }); return; }
+            const modal = document.getElementById('teacher-login-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            document.getElementById('teacher-password-input').focus();
+        }
+
+        function closeTeacherModal() {
+            const modal = document.getElementById('teacher-login-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+            document.getElementById('teacher-password-input').value = "";
+        }
+
+        async function verifyTeacher() {
+            const pwd = document.getElementById('teacher-password-input').value;
+            const btn = document.getElementById('verify-teacher-btn');
+            btn.disabled = true;
+            const res = await callApi({ action: 'verifyTeacher', pwd });
+            btn.disabled = false;
+            if (res.ok) {
+                isTeacher = true; teacherPassword = pwd;
+                closeTeacherModal();
+                document.getElementById('teacher-panel').classList.remove('hidden');
+                document.getElementById('add-project-btn').classList.remove('hidden');
+                document.getElementById('teacher-inbox-section').classList.remove('hidden');
+                renderTeacherInbox();
+                showToast("老師您好！已解鎖剪貼簿管理後台", "success");
+                renderProjects();
+                if (activeProjectId) renderModalContent(activeProjectId);
+            } else { showToast("密碼錯誤，請重新輸入", "error"); }
+        }
+
+        function logoutTeacher() {
+            isTeacher = false; teacherPassword = "";
+            document.getElementById('teacher-panel').classList.add('hidden');
+            document.getElementById('add-project-btn').classList.add('hidden');
+            document.getElementById('teacher-inbox-section').classList.add('hidden');
+            showToast("已安全退出老師後台", "info");
+            renderProjects();
+            if (activeProjectId) renderModalContent(activeProjectId);
+        }
+
+        async function saveFeedbackFormUrl() {
+            if (!isTeacher) return;
+            let url = document.getElementById('teacher-form-url-input').value.trim();
+            if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+                document.getElementById('teacher-form-url-input').value = url;
+            }
+            const res = await callApi({ action: 'updateSetting', pwd: teacherPassword, payload: { key: 'feedbackFormUrl', value: url } });
+            if (res.ok && res.state) {
+                applyServerState(res.state);
+                showToast(url ? "已儲存回饋表單連結！" : "已清空外部連結，改用站內匿名回饋單", "success");
+            }
+        }
+
+        function openStudentToTeacherForm() {
+            if (feedbackFormUrl) { window.open(feedbackFormUrl, '_blank', 'noopener,noreferrer'); }
+            else {
+                const modal = document.getElementById('teacher-feedback-modal');
+                modal.classList.remove('hidden'); modal.classList.add('flex');
+            }
+        }
+
+        function closeTeacherFeedbackModal() {
+            const modal = document.getElementById('teacher-feedback-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        async function submitToTeacherFeedback() {
+            const sender = document.getElementById('to-teacher-sender').value.trim() || "匿名同學";
+            const message = document.getElementById('to-teacher-message').value.trim();
+            if (!message) { showToast("請填寫想對老師說的話喔！", "warning"); return; }
+            const btn = document.getElementById('submit-to-teacher-btn');
+            btn.disabled = true;
+            const res = await callApi({ action: 'addTeacherMessage', sender, message, userId: currentUserId });
+            btn.disabled = false;
+            if (res.ok && res.state) {
+                document.getElementById('to-teacher-sender').value = "";
+                document.getElementById('to-teacher-message').value = "";
+                closeTeacherFeedbackModal();
+                applyServerState(res.state);
+                showToast("已成功送出給老師！謝謝你的回饋", "success");
+            }
+        }
+
+        function renderTeacherInbox() {
+            const countEl = document.getElementById('teacher-inbox-count');
+            const listEl = document.getElementById('teacher-inbox-list');
+            if (!countEl || !listEl) return;
+            countEl.textContent = `${teacherMessages.length} 則回饋`;
+            if (teacherMessages.length === 0) {
+                listEl.innerHTML = `<p class="col-span-full text-sm text-stone-400 text-center py-6 bg-[#363c38] rounded-xl border border-dashed border-stone-600">目前尚未收到站內回饋。</p>`;
+                return;
+            }
+            listEl.innerHTML = teacherMessages.map(m => `
+                <div class="bg-[#363c38] p-4 rounded-xl border border-stone-600 flex items-start justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-bold text-[#f2cc8f]">${escapeHtml(m.sender)}</span>
+                            <span class="text-[11px] text-stone-400">${formatTime(m.createdAt)}</span>
+                        </div>
+                        <p class="text-sm text-stone-100 whitespace-pre-wrap leading-relaxed">${escapeHtml(m.message)}</p>
+                    </div>
+                    <button onclick="deleteTeacherMessage('${m.id}')" title="刪除此則回饋" class="text-stone-400 hover:text-rose-400 p-1 rounded-lg transition-colors shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+
+        async function deleteTeacherMessage(msgId) {
+            if (!isTeacher) return;
+            const res = await callApi({ action: 'deleteTeacherMessage', pwd: teacherPassword, payload: { id: msgId } });
+            if (res.ok && res.state) { applyServerState(res.state); showToast("已刪除該則回饋", "info"); }
+        }
+
+        async function updateMaxVotes(val) {
+            if (!isTeacher) return;
+            const newMax = Number(val);
+            const res = await callApi({ action: 'updateSetting', pwd: teacherPassword, payload: { key: 'maxVotesPerUser', value: newMax } });
+            if (res.ok && res.state) { applyServerState(res.state); showToast(`已更新每人投票上限為：${newMax >= 99 ? '不限制' : newMax + ' 票'}`, "success"); }
+        }
+
+        async function togglePublishStatus() {
+            if (!isTeacher) return;
+            const newStateVal = !isPublished;
+            const res = await callApi({ action: 'updateSetting', pwd: teacherPassword, payload: { key: 'isPublished', value: newStateVal } });
+            if (res.ok && res.state) { applyServerState(res.state); showToast(newStateVal ? "已向全班公開最終投票結果！" : "已重新隱藏投票票數", "success"); }
+        }
+
+        function updatePublishUI() {
+            const badge = document.getElementById('status-badge');
+            const btn = document.getElementById('toggle-publish-btn');
+            const btnText = document.getElementById('publish-btn-text');
+            const bannerTitle = document.getElementById('banner-title');
+            const bannerDesc = document.getElementById('banner-desc');
+            if (isPublished) {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#def7ec] text-[#03543f] border border-[#84e1bc] shadow-sm";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#0e9f6e]"></span> 投票結果已公開`;
+                if (btn) { btn.className = "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-[#f2cc8f] hover:bg-[#eab96b] text-[#3d3228] shadow-lg transition-all"; btnText.textContent = "隱藏投票票數"; }
+                bannerTitle.textContent = "期末專題票選結果正式揭曉！";
+                bannerDesc.innerHTML = "感謝全班同學的熱情參與！現在可以查看最佳人氣排行榜與每組獲得的最終票數。";
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#fef3c7] text-[#92400e] border border-[#f59e0b]/40 shadow-sm";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#f59e0b] animate-ping"></span> 投票進行中 (尚未揭曉)`;
+                if (btn) { btn.className = "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-[#81b29a] hover:bg-[#6fa088] text-[#1e2621] shadow-lg transition-all"; btnText.textContent = "公開投票結果"; }
+                bannerTitle.textContent = "歡迎翻開我們的期末作品剪貼簿！";
+                bannerDesc.innerHTML = `點擊拍立得卡片上的連結就能欣賞作品。每人最多可投 <strong id="banner-max-votes" class="text-[#e07a5f]">${maxVotesPerUser >= 99 ? '不限' : maxVotesPerUser}</strong> 票，也歡迎點擊「留言」寫下鼓勵（留言送出後會即時公開顯示，票數將於課堂上由老師統一揭曉）！`;
+            }
+        }
+
+        function updateTeacherStats() {
+            const pEl = document.getElementById('stat-projects'), vEl = document.getElementById('stat-votes'), cEl = document.getElementById('stat-comments');
+            if (!pEl || !vEl || !cEl) return;
+            pEl.textContent = projects.length;
+            vEl.textContent = feedbacks.filter(f => f.type === 'vote').length;
+            cEl.textContent = feedbacks.filter(f => f.type === 'comment').length;
+        }
+
+        function openAddProjectModal() { const m = document.getElementById('add-project-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeAddProjectModal() { const m = document.getElementById('add-project-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        async function addNewProject() {
+            const name = document.getElementById('new-student-name').value.trim();
+            const title = document.getElementById('new-project-title').value.trim() || "期末專題作品";
+            let url = document.getElementById('new-project-url').value.trim();
+            if (!name || !url) { showToast("請填寫學生姓名與作品網址", "warning"); return; }
+            if (!url.startsWith('http://') && !url.startsWith('https://')) url = 'https://' + url;
+            const btn = document.getElementById('add-project-submit-btn'); btn.disabled = true;
+            const res = await callApi({ action: 'addProject', pwd: teacherPassword, payload: { name, title, url } });
+            btn.disabled = false;
+            if (res.ok && res.state) {
+                document.getElementById('new-student-name').value = ""; document.getElementById('new-project-title').value = ""; document.getElementById('new-project-url').value = "";
+                closeAddProjectModal(); applyServerState(res.state); showToast("已將作品貼上剪貼簿！", "success");
+            }
+        }
+
+        async function deleteProject(projectId) {
+            if (!isTeacher) return;
+            const res = await callApi({ action: 'deleteProject', pwd: teacherPassword, payload: { id: projectId } });
+            if (res.ok && res.state) { applyServerState(res.state); showToast("已移除該作品", "info"); }
+        }
+
+        async function deleteFeedback(feedbackId) {
+            if (!isTeacher) return;
+            const res = await callApi({ action: 'deleteFeedback', pwd: teacherPassword, payload: { id: feedbackId } });
+            if (res.ok && res.state) { applyServerState(res.state); showToast("已刪除該則留言", "info"); }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function formatTime(ts) {
+            if (!ts) return '';
+            const d = new Date(Number(ts));
+            return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function showToast(msg, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-[#2b302c] text-[#f4f1ea] border-l-4 border-[#81b29a]',
+                error: 'bg-[#7f2b2b] text-white border-l-4 border-rose-400',
+                warning: 'bg-[#92400e] text-white border-l-4 border-amber-300',
+                info: 'bg-[#3d3228] text-[#fffdf9] border-l-4 border-[#e07a5f]'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all transform translate-y-2 opacity-0`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
